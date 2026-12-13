@@ -1668,8 +1668,10 @@ function Invoke-NwDocs {
   if ($LASTEXITCODE -ne 0) { throw "evaluating docs\options.nix failed ($LASTEXITCODE)" }
   $text = ($out | Out-String).Trim()
   if (-not $text.StartsWith('[')) { $text = ConvertFrom-NixString $text }
-  Write-NwText (Join-Path $RepoRoot 'docs\options.json') $text
-  Write-NwInfo "wrote docs\options.json ($(@(ConvertFrom-Json $text).Count) options)"
+  $opts = ConvertFrom-Json $text   # (one array object in 5.1: @() around it would count 1)
+  # indented, so that changes to it read well in a diff
+  Write-NwText (Join-Path $RepoRoot 'docs\options.json') ((ConvertTo-NwJsonText (ConvertTo-NwHashtable $opts)) + "`n")
+  Write-NwInfo "wrote docs\options.json ($($opts.Count) options)"
   $node = Get-Command node -ErrorAction SilentlyContinue
   if (-not $node) { Write-NwWarn 'node not found; run node docs\build.mjs to rebuild the site'; return }
   & $node.Source (Join-Path $RepoRoot 'docs\build.mjs')

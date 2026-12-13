@@ -12,7 +12,8 @@ let
   text = v: if v == null then null else if builtins.isAttrs v && v ? text then v.text else builtins.toJSON v;
 
   visible = o: (o.visible or true) != false && !(o.internal or false);
-  opts = lib.filter visible (lib.optionAttrSetToDocList nw.options);
+  # _module.args is the module system's own, not something to set here
+  opts = lib.filter (o: visible o && !(lib.hasPrefix "_module." o.name)) (lib.optionAttrSetToDocList nw.options);
 in
 builtins.toJSON (
   map (o: {
