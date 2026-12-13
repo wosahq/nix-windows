@@ -88,12 +88,12 @@
   ];
 
   # --- Dotfiles --------------------------------------------------------------
-  windows.files."~/.gitconfig".text = ''
-    [init]
-      defaultBranch = main
-    [core]
-      autocrlf = input
-  '';
+  # An existing file is moved to <file>.nixwin-backup first, and put back
+  # when you remove it from here.
+  # windows.files."~/.gitconfig".text = ''
+  #   [init]
+  #     defaultBranch = main
+  # '';
 
   # --- PowerShell profile ----------------------------------------------------
   programs.powershell = {
