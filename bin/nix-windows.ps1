@@ -17,7 +17,17 @@
     displays             List monitors, their current mode and the modes they support.
     docs                 Regenerate the option reference (docs\options.json) and the docs site.
 
+    flake init [DIR]     Start a flake-based configuration (default DIR: %APPDATA%\nix-windows).
+    flake lock           Lock the flake's inputs that flake.lock is missing.
+    flake update [NAME]  Re-lock every input, or only NAME.
+    flake show           List the flake's windowsConfigurations.
+
   Options:
+    -Flake REF      use windowsConfigurations.NAME of a flake: DIR#NAME, DIR (NAME defaults
+                    to this computer's name, or the only configuration there is), or a
+                    remote reference such as github:me/dotfiles#NAME
+                    (default: $env:NIXWIN_FLAKE, else %APPDATA%\nix-windows if it holds a flake.nix)
+    -OverrideInput NAME=DIR  use a local directory for one of the flake's inputs (repeatable: NAME=DIR,NAME2=DIR2)
     -Config PATH    configuration.nix (default: $env:NIXWIN_CONFIG, else %APPDATA%\nix-windows\configuration.nix)
     -DryRun         print the changes instead of making them
     -NoElevate      skip parts that need Administrator instead of asking for UAC elevation
@@ -27,7 +37,10 @@
 param(
   [Parameter(Position = 0)] [string] $Command = 'help',
   [Parameter(Position = 1)] [string] $Argument,
+  [Parameter(Position = 2)] [string] $Argument2,
   [string] $Config,
+  [string] $Flake,
+  [string[]] $OverrideInput,
   [switch] $DryRun,
   [switch] $NoElevate,
   [switch] $NoRestartExplorer,
@@ -223,8 +236,318 @@ function Get-NwConfigPath {
   return [IO.Path]::GetFullPath($p)
 }
 
+# --------------------------------------------------------------------------
+# flakes (nova-nix has none of its own: eval-flake.nix and lib/flake.nix do
+# what `nix flake` would, and the lock file is written here)
+# --------------------------------------------------------------------------
+
+# The flake to use, or $null for a plain configuration.nix.
+function Get-NwFlakeRef {
+  if ($Flake) { return $Flake }
+  if ($Config) { return $null }
+  if ($env:NIXWIN_FLAKE) { return $env:NIXWIN_FLAKE }
+  if ($env:NIXWIN_CONFIG) { return $null }
+  $d = Join-Path $env:APPDATA 'nix-windows'
+  if (Test-Path -LiteralPath (Join-Path $d 'flake.nix')) { return $d }
+  return $null
+}
+
+# "DIR#NAME" -> @{ local = <full path or $null>; ref = <remote ref or $null>; name }
+function Split-NwFlakeRef([string] $Ref) {
+  $name = ''
+  $i = $Ref.LastIndexOf('#')
+  if ($i -ge 0) { $name = $Ref.Substring($i + 1); $Ref = $Ref.Substring(0, $i) }
+  if ($Ref -eq '') { $Ref = '.' }
+  if ($Ref.StartsWith('path:')) { $Ref = $Ref.Substring(5) }
+  $isLocal = ($Ref -match '^[A-Za-z]:[\\/]') -or ($Ref -notmatch '^[A-Za-z][A-Za-z0-9+.-]*:')
+  if ($isLocal) {
+    $full = if ([IO.Path]::IsPathRooted($Ref)) { [IO.Path]::GetFullPath($Ref) } else { [IO.Path]::GetFullPath((Join-Path (Get-Location).ProviderPath $Ref)) }
+    if (-not (Test-Path -LiteralPath (Join-Path $full 'flake.nix'))) { throw "no flake.nix in $full" }
+    if (-not $full.StartsWith($StoreDrive, [StringComparison]::OrdinalIgnoreCase)) {
+      throw "The flake must be on the store's drive ($StoreDrive): nova-nix reads drive-less paths there."
+    }
+    return @{ local = $full.TrimEnd('\'); ref = $null; name = $name }
+  }
+  return @{ local = $null; ref = $Ref; name = $name }
+}
+
+# Run eval-flake.nix. JSON arguments go through the environment, since
+# PowerShell 5.1 mangles double quotes in native command arguments.
+function Invoke-NwFlakeEval([hashtable] $ArgStr, [hashtable] $Json = @{}) {
+  $nova = Find-NovaNix
+  $a = @('eval', '--raw', '--extra-experimental-features', 'flakes', (Join-Path $RepoRoot 'eval-flake.nix'))
+  # (an empty argument would be dropped by PowerShell 5.1; eval-flake.nix defaults to "")
+  foreach ($k in $ArgStr.Keys) { if ([string] $ArgStr[$k] -ne '') { $a += @('--argstr', $k, [string] $ArgStr[$k]) } }
+  $saved = @{}
+  foreach ($k in $Json.Keys) {
+    $var = "NIXWIN_FLAKE_$($k.ToUpper())"
+    $saved[$var] = [Environment]::GetEnvironmentVariable($var)
+    [Environment]::SetEnvironmentVariable($var, $Json[$k])
+  }
+  try {
+    $out = & $nova @a
+    if ($LASTEXITCODE -ne 0) { throw "evaluation failed (nova-nix exited with $LASTEXITCODE)" }
+  } finally { foreach ($var in $saved.Keys) { [Environment]::SetEnvironmentVariable($var, $saved[$var]) } }
+  return ($out | Out-String).Trim()
+}
+
+function Get-NwFlakeSrcArg($F) {
+  if ($F.local) { return $F.local.Replace('\', '/') }
+  return $F.ref
+}
+
+function Get-NwOverridesJson {
+  $o = [ordered] @{}
+  foreach ($item in @($OverrideInput | Where-Object { $_ })) {
+    foreach ($pair in $item.Split(',')) {
+      $n, $d = $pair.Split('=', 2)
+      if (-not $d) { throw "-OverrideInput wants NAME=DIR, not '$pair'" }
+      $o[$n.Trim()] = [IO.Path]::GetFullPath($d.Trim()).Replace('\', '/')
+    }
+  }
+  return ConvertTo-NwJsonText $o
+}
+
+# Stable JSON (sorted keys, two-space indent), as Nix writes flake.lock.
+function ConvertTo-NwJsonText($v, [string] $Indent = '') {
+  $next = $Indent + '  '
+  if ($null -eq $v) { return 'null' }
+  if ($v -is [bool]) { if ($v) { return 'true' } else { return 'false' } }
+  if ($v -is [int] -or $v -is [long] -or $v -is [double] -or $v -is [decimal]) { return [string] $v }
+  if ($v -is [string]) {
+    $s = $v.Replace('\', '\\').Replace('"', '\"').Replace("`n", '\n').Replace("`r", '\r').Replace("`t", '\t')
+    return '"' + $s + '"'
+  }
+  if ($v -is [System.Collections.IDictionary]) {
+    if ($v.Count -eq 0) { return '{}' }
+    $parts = foreach ($k in @($v.Keys | Sort-Object { [string] $_ } -CaseSensitive)) { $next + (ConvertTo-NwJsonText ([string] $k)) + ': ' + (ConvertTo-NwJsonText $v[$k] $next) }
+    return "{`n" + ($parts -join ",`n") + "`n$Indent}"
+  }
+  if ($v -is [System.Collections.IEnumerable]) {
+    $items = @($v)
+    if ($items.Count -eq 0) { return '[]' }
+    $parts = foreach ($x in $items) { $next + (ConvertTo-NwJsonText $x $next) }
+    return "[`n" + ($parts -join ",`n") + "`n$Indent]"
+  }
+  return ConvertTo-NwJsonText ([string] $v)
+}
+
+function Get-NwGitExe {
+  $g = Get-Command git -ErrorAction SilentlyContinue
+  if ($g) { return $g.Source }
+  $c = Join-Path $env:ProgramFiles 'Git\cmd\git.exe'
+  if (Test-Path -LiteralPath $c) { return $c }
+  throw 'git is needed to lock git+ inputs; install it (windows.winget.packages = [ "Git.Git" ])'
+}
+
+# A flake reference (parsed, as parseFlakeRef gives it) -> its locked form.
+function Resolve-NwFlakeRef($Ref, [string] $Base, [bool] $IsRoot) {
+  $r = @{}; foreach ($k in $Ref.Keys) { $r[$k] = $Ref[$k] }
+  switch ($r.type) {
+    'indirect' {
+      # the few registry names people use; anything else needs a full URL
+      $known = @{
+        'nixpkgs' = @{ type = 'github'; owner = 'NixOS'; repo = 'nixpkgs'; ref = 'nixpkgs-unstable' }
+        'flake-utils' = @{ type = 'github'; owner = 'numtide'; repo = 'flake-utils' }
+      }
+      if (-not $known.ContainsKey($r.id)) { throw "the flake registry isn't supported; give the input '$($r.id)' a full url such as github:OWNER/REPO" }
+      $t = $known[$r.id].Clone(); if ($r.ref) { $t.ref = $r.ref }; if ($r.rev) { $t.rev = $r.rev }
+      return Resolve-NwFlakeRef $t $Base $IsRoot
+    }
+    { $_ -in 'github', 'gitlab' } {
+      $rev = $r.rev
+      if (-not $rev -and $r.ref -match '^[0-9a-f]{40}$') { $rev = $r.ref }
+      if (-not $rev) {
+        $want = if ($r.ref) { $r.ref } else { 'HEAD' }
+        Write-NwInfo "resolving $($r.type):$($r.owner)/$($r.repo)/$want"
+        $hdr = @{ 'User-Agent' = 'nix-windows' }
+        if ($r.type -eq 'github') {
+          $apiHost = if ($r.host) { "$($r.host)/api/v3" } else { 'api.github.com' }
+          $hdr.Accept = 'application/vnd.github.sha'
+          if ($env:GITHUB_TOKEN) { $hdr.Authorization = "Bearer $env:GITHUB_TOKEN" }
+          $rev = [string] (Invoke-RestMethod -UseBasicParsing -Headers $hdr "https://$apiHost/repos/$($r.owner)/$($r.repo)/commits/$([uri]::EscapeDataString($want))")
+        } else {
+          $h = if ($r.host) { $r.host } else { 'gitlab.com' }
+          $rev = (Invoke-RestMethod -UseBasicParsing -Headers $hdr "https://$h/api/v4/projects/$($r.owner)%2F$($r.repo)/repository/commits/$([uri]::EscapeDataString($want))").id
+        }
+        $rev = $rev.Trim()
+      }
+      $l = @{ type = $r.type; owner = $r.owner; repo = $r.repo; rev = $rev }
+      foreach ($k in 'host', 'dir') { if ($r[$k]) { $l[$k] = $r[$k] } }
+      return $l
+    }
+    'sourcehut' {
+      if (-not $r.rev) { throw "sourcehut inputs need a rev to lock (sourcehut:~$($r.owner)/$($r.repo)/<rev>)" }
+      return $r
+    }
+    'git' {
+      if (-not $r.rev) {
+        $git = Get-NwGitExe
+        $want = if ($r.ref) { $r.ref } else { 'HEAD' }
+        Write-NwInfo "resolving git+$($r.url) $want"
+        $line = @(& $git ls-remote $r.url $want | Select-Object -First 1)
+        if ($LASTEXITCODE -ne 0 -or -not $line.Count) { throw "git ls-remote $($r.url) $want found nothing" }
+        $r.rev = ($line[0] -split '\s+')[0]
+      }
+      return $r
+    }
+    'path' {
+      # relative paths stay relative in the root flake's own inputs
+      $p = [string] $r.path
+      if ($p -notmatch '^([A-Za-z]:)?[\\/]' -and -not $IsRoot) { $r.path = ($Base.TrimEnd('/') + '/' + $p.TrimStart('.', '/')) }
+      return $r
+    }
+    'tarball' { return $r }
+    default { throw "inputs of type '$($r.type)' aren't supported (github, gitlab, sourcehut, git, path and tarball are)" }
+  }
+}
+
+# Write flake.lock for the flake in $Dir. $Refresh: input names to re-lock,
+# '*' for all; other inputs keep what the old lock had.
+function Update-NwFlakeLock([string] $Dir, [string[]] $Refresh = @()) {
+  $lockPath = Join-Path $Dir 'flake.lock'
+  $old = if (Test-Path -LiteralPath $lockPath) { Read-NwJson $lockPath } else { $null }
+  $script:OldLock = if ($old -and $old.nodes) { $old.nodes } else { @{} }
+  $script:OldRoot = if ($old -and $old.root) { $old.root } else { 'root' }
+  $script:LockNodes = @{}
+  $script:LockRefresh = $Refresh
+  $root = @{ inputs = @{} }
+  $script:LockNodes['root'] = $root
+  $src = $Dir.Replace('\', '/')
+  $specs = ConvertTo-NwHashtable (ConvertFrom-Json (Invoke-NwFlakeEval @{ flake = $src; what = 'inputs' }))
+  Add-NwLockInputs $root $specs @() $src $script:OldRoot @{}
+  $lock = [ordered] @{ nodes = $script:LockNodes; root = 'root'; version = 7 }
+  $text = (ConvertTo-NwJsonText $lock) + "`n"
+  $before = if (Test-Path -LiteralPath $lockPath) { [IO.File]::ReadAllText($lockPath) } else { '' }
+  if ($text -eq $before) { Write-NwInfo 'flake.lock is up to date'; return }
+  Write-NwText $lockPath $text
+  Write-NwInfo "wrote $lockPath"
+}
+
+function New-NwLockKey([string] $Name) {
+  if (-not $script:LockNodes.ContainsKey($Name)) { return $Name }
+  $i = 2
+  while ($script:LockNodes.ContainsKey("${Name}_$i")) { $i++ }
+  return "${Name}_$i"
+}
+
+function Add-NwLockInputs($Node, $Specs, [string[]] $Path, [string] $Base, $OldKey, $Overrides) {
+  if (-not $Specs) { return }
+  # the root's own inputs get their plain names; inputs of inputs get _2, _3 ...
+  if ($Path.Count -eq 0) { foreach ($n in $Specs.Keys) { if ($null -eq $Specs[$n].follows) { $script:LockNodes[$n] = $null } } }
+  foreach ($name in @($Specs.Keys | Sort-Object)) {
+    $spec = $Specs[$name]
+    # `follows` is relative to the flake that says it: this one ($Path) for
+    # its own inputs, its parent for the overrides the parent set
+    $follows = $null
+    if ($Overrides -and $Overrides[$name] -and $null -ne $Overrides[$name].follows) {
+      $parent = if ($Path.Count -gt 1) { @($Path[0..($Path.Count - 2)]) } else { @() }
+      $follows = @($parent) + @($Overrides[$name].follows.Split('/') | Where-Object { $_ })
+    } elseif ($null -ne $spec.follows) {
+      $follows = @($Path) + @($spec.follows.Split('/') | Where-Object { $_ })
+    }
+    if ($null -ne $follows) { $Node.inputs[$name] = [string[]] @($follows); continue }
+    if (-not $spec.ref) { throw "flake input '$(($Path + $name) -join '/')' has no url" }
+
+    $isTop = $Path.Count -eq 0
+    $oldChild = $null
+    if ($OldKey -and $script:OldLock.ContainsKey($OldKey) -and $script:OldLock[$OldKey].inputs) {
+      $c = $script:OldLock[$OldKey].inputs[$name]
+      if ($c -is [string] -and $script:OldLock.ContainsKey($c)) { $oldChild = $c }
+    }
+    $refresh = $isTop -and ($script:LockRefresh -contains '*' -or $script:LockRefresh -contains $name)
+    $reuse = $oldChild -and -not $refresh -and
+      ((ConvertTo-NwJsonText $script:OldLock[$oldChild].original) -eq (ConvertTo-NwJsonText $spec.ref))
+    $locked = if ($reuse) { $script:OldLock[$oldChild].locked } else { Resolve-NwFlakeRef $spec.ref $Base $isTop }
+
+    $key = if ($Path.Count -eq 0) { $name } else { New-NwLockKey $name }
+    $entry = @{ locked = $locked; original = $spec.ref }
+    if (-not $spec.flake) { $entry.flake = $false }
+    $script:LockNodes[$key] = $entry
+    $Node.inputs[$name] = $key
+
+    if ($spec.flake) {
+      $f = ConvertTo-NwHashtable (ConvertFrom-Json (Invoke-NwFlakeEval @{ flake = $script:LockRootSrc; what = 'fetch' } @{ locked = (ConvertTo-NwJsonText $locked) }))
+      if (-not $f.isFlake) { throw "input '$(($Path + $name) -join '/')' has no flake.nix; add flake = false to it" }
+      if ($f.inputs -and $f.inputs.Count) {
+        $entry.inputs = @{}
+        $childBase = $f.path
+        if ($locked.dir) { $childBase = "$childBase/$($locked.dir)" }
+        Add-NwLockInputs $entry $f.inputs ([string[]] @($Path + $name)) $childBase ($(if ($reuse) { $oldChild } else { $null })) $spec.inputs
+      }
+    }
+  }
+}
+
+function Test-NwFlakeLockCurrent([string] $Dir) {
+  $lockPath = Join-Path $Dir 'flake.lock'
+  $specs = ConvertTo-NwHashtable (ConvertFrom-Json (Invoke-NwFlakeEval @{ flake = $Dir.Replace('\', '/'); what = 'inputs' }))
+  $names = if ($specs) { @($specs.Keys) } else { @() }
+  if (-not (Test-Path -LiteralPath $lockPath)) { return $names.Count -eq 0 }
+  $lock = Read-NwJson $lockPath
+  $rootInputs = $lock.nodes[$lock.root].inputs
+  foreach ($n in $names) { if (-not $rootInputs -or -not $rootInputs.ContainsKey($n)) { return $false } }
+  return $true
+}
+
+function Invoke-NwFlakeCommand {
+  switch ($Argument) {
+    'init' {
+      $dir = if ($Argument2) { [IO.Path]::GetFullPath($Argument2) } else { Join-Path $env:APPDATA 'nix-windows' }
+      foreach ($f in 'flake.nix', 'configuration.nix') {
+        $dst = Join-Path $dir $f
+        if (Test-Path -LiteralPath $dst) { Write-NwInfo "$dst already exists; leaving it alone"; continue }
+        $text = [IO.File]::ReadAllText((Join-Path $RepoRoot "templates\default\$f"))
+        if ($f -eq 'flake.nix') {
+          # until nix-windows is fetched from a forge, point at this checkout
+          $text = $text.Replace('github:wosahq/nix-windows', 'path:' + $RepoRoot.Replace('\', '/'))
+        }
+        Write-NwText $dst $text
+        Write-NwStep "wrote $dst"
+      }
+      $host_ = $env:COMPUTERNAME.ToLower()
+      Write-NwInfo "edit it, then run: nix-windows switch -DryRun   (configuration: windowsConfigurations.$host_ or the only one there)"
+    }
+    { $_ -in 'lock', 'update' } {
+      $ref = Get-NwFlakeRef
+      if (-not $ref) { $ref = '.' }
+      $f = Split-NwFlakeRef $ref
+      if (-not $f.local) { throw 'only a local flake can be locked' }
+      $script:LockRootSrc = $f.local.Replace('\', '/')
+      $refresh = if ($Argument -eq 'update') { if ($Argument2) { @($Argument2.Split(',')) } else { @('*') } } else { @() }
+      Write-NwStep "locking $($f.local)"
+      Update-NwFlakeLock $f.local $refresh
+    }
+    'show' {
+      $ref = Get-NwFlakeRef
+      if (-not $ref) { $ref = '.' }
+      $f = Split-NwFlakeRef $ref
+      if ($f.local -and -not (Test-NwFlakeLockCurrent $f.local)) { $script:LockRootSrc = $f.local.Replace('\', '/'); Update-NwFlakeLock $f.local @() }
+      $names = ConvertFrom-Json (Invoke-NwFlakeEval @{ flake = (Get-NwFlakeSrcArg $f); what = 'names' } @{ overrides = (Get-NwOverridesJson) })
+      Write-Host "windowsConfigurations:"
+      foreach ($n in @($names)) { Write-Host "  $n" }
+    }
+    default { throw "unknown flake command '$Argument' (init, lock, update, show)" }
+  }
+}
+
 # Evaluate the configuration; returns the plan's JSON text.
 function Invoke-NwEval {
+  $flakeRef = Get-NwFlakeRef
+  if ($flakeRef) {
+    $f = Split-NwFlakeRef $flakeRef
+    if ($f.local -and -not (Test-NwFlakeLockCurrent $f.local)) {
+      Write-NwStep 'flake.lock is missing inputs; locking them'
+      $script:LockRootSrc = $f.local.Replace('\', '/')
+      Update-NwFlakeLock $f.local @()
+    }
+    $label = if ($f.local) { $f.local } else { $f.ref }
+    Write-NwStep "evaluating $label#$(if ($f.name) { $f.name } else { '<' + $env:COMPUTERNAME.ToLower() + '>' })"
+    $text = Invoke-NwFlakeEval @{ flake = (Get-NwFlakeSrcArg $f); name = $f.name; host = $env:COMPUTERNAME.ToLower() } @{ overrides = (Get-NwOverridesJson) }
+    if (-not $text.StartsWith('{')) { throw "unexpected output from nova-nix eval:`n$text" }
+    return $text
+  }
+
   $cfgPath = Get-NwConfigPath
   if (-not (Test-Path -LiteralPath $cfgPath)) { throw "No configuration at $cfgPath. Run: nix-windows init" }
   if (-not $cfgPath.StartsWith($StoreDrive, [StringComparison]::OrdinalIgnoreCase)) {
@@ -1388,6 +1711,7 @@ switch ($Command) {
   'doctor' { Invoke-NwDoctor }
   'displays' { Show-NwDisplays }
   'docs' { Invoke-NwDocs }
+  'flake' { Invoke-NwFlakeCommand }
   'activate' {
     if (-not $PlanFile) { throw 'activate needs -PlanFile' }
     Invoke-NwActivate (Resolve-Path -LiteralPath $PlanFile).ProviderPath
