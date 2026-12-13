@@ -1,0 +1,15 @@
+[
+  ./system.nix
+  ./activation.nix
+  ./environment.nix
+  ./registry.nix
+  ./defaults
+  ./display.nix
+  ./power.nix
+  ./files.nix
+  ./powershell.nix
+  ./winget.nix
+  ./nix.nix
+  ./services.nix
+  ./features.nix
+]

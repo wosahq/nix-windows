@@ -1,0 +1,1663 @@
+[
+ {
+  "name": "display.lockScreen.image",
+  "type": "null or (absolute path or string)",
+  "readOnly": false,
+  "description": "Lock-screen picture (uses the PersonalizationCSP policy, so it needs elevation). A Nix path is copied as for the wallpaper.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.lockScreen.spotlight",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Windows Spotlight pictures on the lock screen.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.lockScreen.tips",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Fun facts, tips and tricks on the lock screen.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.monitors",
+  "type": "attribute set of (submodule)",
+  "readOnly": false,
+  "description": "Display modes per monitor. Name a monitor `primary`, by its number (`\"1\"`, `\"2\"`; the number Settings > Display shows), or by its device name (`\"\\\\.\\DISPLAY1\"`). Run `nix-windows displays` to list monitors and the modes they support. A monitor that leaves this set goes back to the mode it had before.",
+  "default": "{ }",
+  "example": "{\n  primary = { resolution = \"2560x1440\"; refreshRate = 165; };\n  \"2\" = { orientation = \"portrait\"; position = { x = 2560; y = -400; }; };\n}",
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.monitors.<name>.orientation",
+  "type": "null or one of \"landscape\", \"portrait\", \"landscapeFlipped\", \"portraitFlipped\"",
+  "readOnly": false,
+  "description": "Rotation.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.monitors.<name>.position",
+  "type": "null or (submodule)",
+  "readOnly": false,
+  "description": "Where the monitor sits in the desktop (the primary monitor is at 0,0), as `{ x; y; }` in desktop pixels.",
+  "default": "null",
+  "example": "{ x = 2560; y = -400; }",
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.monitors.<name>.refreshRate",
+  "type": "null or (positive integer, meaning >0)",
+  "readOnly": false,
+  "description": "Refresh rate in Hz, e.g. `144`.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.monitors.<name>.resolution",
+  "type": "null or string matching the pattern [0-9]+x[0-9]+",
+  "readOnly": false,
+  "description": "Resolution as `\"WIDTHxHEIGHT\"` in landscape terms, e.g. `\"2560x1440\"`; it's swapped for the portrait orientations.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.scaling",
+  "type": "null or one of 100, 125, 150, 175, 200, 225, 250, 300, 350",
+  "readOnly": false,
+  "description": "Display scaling in percent, for all monitors (the classic system-wide DPI setting). Takes effect after signing out. Per-monitor scaling isn't settable from the registry yet.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.screenSaver.enable",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Use a screen saver.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.screenSaver.lockOnResume",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show the sign-in screen when it ends.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.screenSaver.program",
+  "type": "null or string",
+  "readOnly": false,
+  "description": "The .scr to run, e.g. `\"C:\\\\Windows\\\\System32\\\\Mystify.scr\"`. Default when enabled and unset: the blank screen saver.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.screenSaver.timeout",
+  "type": "null or (positive integer, meaning >0)",
+  "readOnly": false,
+  "description": "Minutes of inactivity before it starts.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.textSize",
+  "type": "null or integer between 100 and 225 (both inclusive)",
+  "readOnly": false,
+  "description": "Text size in percent (Settings > Accessibility > Text size).",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.wallpaper.color",
+  "type": "null or string matching the pattern #[0-9a-fA-F]{6}",
+  "readOnly": false,
+  "description": "Background colour (`\"#RRGGBB\"`), shown around a picture that doesn't fill the screen, or alone when there is no `image`.",
+  "default": "null",
+  "example": "\"#1b2838\"",
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.wallpaper.image",
+  "type": "null or (absolute path or string)",
+  "readOnly": false,
+  "description": "Desktop background picture. A Nix path (`./wallpaper.jpg`) is copied into nix-windows' state folder; a string is used as a Windows path.",
+  "default": "null",
+  "example": "./wallpapers/mountains.jpg",
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "display.wallpaper.style",
+  "type": "null or one of \"fill\", \"fit\", \"stretch\", \"tile\", \"center\", \"span\"",
+  "readOnly": false,
+  "description": "How the picture fits the screen.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/display.nix"
+  ]
+ },
+ {
+  "name": "environment.path",
+  "type": "list of string",
+  "readOnly": false,
+  "description": "Directories added to the front of the user PATH. Entries nix-windows added are removed again when they leave this list; entries it did not add are never touched.",
+  "default": "[ ]",
+  "example": "[ \"~/bin\" \"%LOCALAPPDATA%\\\\Programs\\\\tool\" ]",
+  "declarations": [
+   "modules/environment.nix"
+  ]
+ },
+ {
+  "name": "environment.systemPath",
+  "type": "list of string",
+  "readOnly": false,
+  "description": "Directories added to the front of the machine PATH. Needs elevation.",
+  "default": "[ ]",
+  "example": null,
+  "declarations": [
+   "modules/environment.nix"
+  ]
+ },
+ {
+  "name": "environment.systemVariables",
+  "type": "attribute set of (null or string or signed integer or absolute path)",
+  "readOnly": false,
+  "description": "Machine-wide environment variables. Needs elevation.",
+  "default": "{ }",
+  "example": null,
+  "declarations": [
+   "modules/environment.nix"
+  ]
+ },
+ {
+  "name": "environment.variables",
+  "type": "attribute set of (null or string or signed integer or absolute path)",
+  "readOnly": false,
+  "description": "User environment variables (HKCU\\Environment). `null` removes the variable. A variable that stops being managed goes back to the value it had before nix-windows first set it.",
+  "default": "{ }",
+  "example": "{\n  EDITOR = \"code --wait\";\n  DOTNET_CLI_TELEMETRY_OPTOUT = \"1\";\n  OLD_THING = null;\n}",
+  "declarations": [
+   "modules/environment.nix"
+  ]
+ },
+ {
+  "name": "nix.enable",
+  "type": "boolean",
+  "readOnly": false,
+  "description": "Manage nova-nix's configuration and the packages it builds.",
+  "default": "true",
+  "example": null,
+  "declarations": [
+   "modules/nix.nix"
+  ]
+ },
+ {
+  "name": "nix.executable",
+  "type": "null or string",
+  "readOnly": false,
+  "description": "nova-nix.exe to use for package builds. Default: whatever the nix-windows CLI uses.",
+  "default": "null",
+  "example": "\"%LOCALAPPDATA%\\\\Programs\\\\nova-nix-windows-x64\\\\bin\\\\nova-nix.exe\"",
+  "declarations": [
+   "modules/nix.nix"
+  ]
+ },
+ {
+  "name": "nix.packages",
+  "type": "list of (string or (submodule))",
+  "readOnly": false,
+  "description": "Packages nova-nix builds (or downloads from its binary cache) into `C:\\nix\\store`. Each one's `bin` directory goes on the user PATH, and a garbage-collector root under nix-windows' state directory keeps it. Strings are attributes of `<nova-pkgs>`, the native Windows package set.",
+  "default": "[ ]",
+  "example": "[ \"hello\" { attr = \"mytool\"; file = ./pkgs/default.nix; } ]",
+  "declarations": [
+   "modules/nix.nix"
+  ]
+ },
+ {
+  "name": "nix.packages.*.attr",
+  "type": "string",
+  "readOnly": false,
+  "description": "Attribute path to build, as for `nova-nix build -A`.",
+  "default": null,
+  "example": null,
+  "declarations": [
+   "modules/nix.nix"
+  ]
+ },
+ {
+  "name": "nix.packages.*.file",
+  "type": "string or absolute path",
+  "readOnly": false,
+  "description": "The expression to take it from: a search path entry like `<nova-pkgs>`, or a file.",
+  "default": "\"<nova-pkgs>\"",
+  "example": null,
+  "declarations": [
+   "modules/nix.nix"
+  ]
+ },
+ {
+  "name": "nix.settings",
+  "type": "attribute set of (string or signed integer or boolean or list of string)",
+  "readOnly": false,
+  "description": "Settings for nova-nix's user nix.conf (`%APPDATA%\\nix\\nix.conf`), written as UTF-8 without a byte-order mark, as nova-nix requires. Left alone when empty.",
+  "default": "{ }",
+  "example": "{\n  substituters = [ \"https://cache.novavero.ai\" ];\n  max-jobs = 4;\n}",
+  "declarations": [
+   "modules/nix.nix"
+  ]
+ },
+ {
+  "name": "power.adaptiveBrightness.ac",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Adapt brightness to ambient light when plugged in.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.adaptiveBrightness.dc",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Adapt brightness to ambient light on battery.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.brightness.ac",
+  "type": "null or integer between 0 and 100 (both inclusive)",
+  "readOnly": false,
+  "description": "Display brightness in percent when plugged in.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.brightness.dc",
+  "type": "null or integer between 0 and 100 (both inclusive)",
+  "readOnly": false,
+  "description": "Display brightness in percent on battery.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.diskOff.ac",
+  "type": "null or (unsigned integer, meaning >=0)",
+  "readOnly": false,
+  "description": "Minutes before hard disks turn off (0 = never) when plugged in.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.diskOff.dc",
+  "type": "null or (unsigned integer, meaning >=0)",
+  "readOnly": false,
+  "description": "Minutes before hard disks turn off (0 = never) on battery.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.hibernate",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Make hibernation available (`powercfg /hibernate`). Needs elevation.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.hibernateAfter.ac",
+  "type": "null or (unsigned integer, meaning >=0)",
+  "readOnly": false,
+  "description": "Minutes before the PC hibernates (0 = never) when plugged in.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.hibernateAfter.dc",
+  "type": "null or (unsigned integer, meaning >=0)",
+  "readOnly": false,
+  "description": "Minutes before the PC hibernates (0 = never) on battery.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.lidAction.ac",
+  "type": "null or one of \"hibernate\", \"nothing\", \"shutdown\", \"sleep\", \"turnOffDisplay\"",
+  "readOnly": false,
+  "description": "What closing the lid does when plugged in.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.lidAction.dc",
+  "type": "null or one of \"hibernate\", \"nothing\", \"shutdown\", \"sleep\", \"turnOffDisplay\"",
+  "readOnly": false,
+  "description": "What closing the lid does on battery.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.plan",
+  "type": "null or (one of \"balanced\", \"highPerformance\", \"powerSaver\", \"ultimatePerformance\" or string matching the pattern [0-9a-fA-F-]{36})",
+  "readOnly": false,
+  "description": "The active power plan: `balanced`, `highPerformance`, `powerSaver`, `ultimatePerformance` (created on first use), or a plan GUID from `powercfg /list`.",
+  "default": "null",
+  "example": "\"ultimatePerformance\"",
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.powerButtonAction.ac",
+  "type": "null or one of \"hibernate\", \"nothing\", \"shutdown\", \"sleep\", \"turnOffDisplay\"",
+  "readOnly": false,
+  "description": "What the power button does when plugged in.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.powerButtonAction.dc",
+  "type": "null or one of \"hibernate\", \"nothing\", \"shutdown\", \"sleep\", \"turnOffDisplay\"",
+  "readOnly": false,
+  "description": "What the power button does on battery.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.screenOff.ac",
+  "type": "null or (unsigned integer, meaning >=0)",
+  "readOnly": false,
+  "description": "Minutes before the screen turns off (0 = never) when plugged in.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.screenOff.dc",
+  "type": "null or (unsigned integer, meaning >=0)",
+  "readOnly": false,
+  "description": "Minutes before the screen turns off (0 = never) on battery.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.settings",
+  "type": "list of (submodule)",
+  "readOnly": false,
+  "description": "Any other powercfg setting of the active plan (`powercfg /query` lists them), as `{ subgroup; setting; ac; dc; }` with GUIDs or aliases such as `SUB_VIDEO` / `VIDEOIDLE`.",
+  "default": "[ ]",
+  "example": "[ { subgroup = \"SUB_PROCESSOR\"; setting = \"PROCTHROTTLEMAX\"; ac = 100; dc = 80; } ]",
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.sleep.ac",
+  "type": "null or (unsigned integer, meaning >=0)",
+  "readOnly": false,
+  "description": "Minutes before the PC sleeps (0 = never) when plugged in.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.sleep.dc",
+  "type": "null or (unsigned integer, meaning >=0)",
+  "readOnly": false,
+  "description": "Minutes before the PC sleeps (0 = never) on battery.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.sleepButtonAction.ac",
+  "type": "null or one of \"hibernate\", \"nothing\", \"shutdown\", \"sleep\", \"turnOffDisplay\"",
+  "readOnly": false,
+  "description": "What the sleep button does when plugged in.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "power.sleepButtonAction.dc",
+  "type": "null or one of \"hibernate\", \"nothing\", \"shutdown\", \"sleep\", \"turnOffDisplay\"",
+  "readOnly": false,
+  "description": "What the sleep button does on battery.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/power.nix"
+  ]
+ },
+ {
+  "name": "programs.powershell.aliases",
+  "type": "attribute set of string",
+  "readOnly": false,
+  "description": "Aliases; one with arguments becomes a function.",
+  "default": "{ }",
+  "example": "{ g = \"git\"; ll = \"Get-ChildItem -Force\"; }",
+  "declarations": [
+   "modules/powershell.nix"
+  ]
+ },
+ {
+  "name": "programs.powershell.enable",
+  "type": "boolean",
+  "readOnly": false,
+  "description": "Manage a block in the PowerShell profile. Only the text between the `# >>> nix-windows >>>` markers is managed; the rest of the profile is left as you wrote it.",
+  "default": "false",
+  "example": null,
+  "declarations": [
+   "modules/powershell.nix"
+  ]
+ },
+ {
+  "name": "programs.powershell.profileExtra",
+  "type": "strings concatenated with \"\\n\"",
+  "readOnly": false,
+  "description": "Extra lines for the managed block.",
+  "default": "\"\"",
+  "example": null,
+  "declarations": [
+   "modules/powershell.nix"
+  ]
+ },
+ {
+  "name": "programs.powershell.pwsh",
+  "type": "boolean",
+  "readOnly": false,
+  "description": "Write the block into the PowerShell 7 (pwsh) profile.",
+  "default": "true",
+  "example": null,
+  "declarations": [
+   "modules/powershell.nix"
+  ]
+ },
+ {
+  "name": "programs.powershell.sessionVariables",
+  "type": "attribute set of (string or signed integer)",
+  "readOnly": false,
+  "description": "Variables set in each PowerShell session (not system-wide; see `environment.variables`).",
+  "default": "{ }",
+  "example": null,
+  "declarations": [
+   "modules/powershell.nix"
+  ]
+ },
+ {
+  "name": "programs.powershell.windowsPowerShell",
+  "type": "boolean",
+  "readOnly": false,
+  "description": "Write the block into the Windows PowerShell 5.1 profile.",
+  "default": "true",
+  "example": null,
+  "declarations": [
+   "modules/powershell.nix"
+  ]
+ },
+ {
+  "name": "system.activationScripts",
+  "type": "attribute set of (strings concatenated with \"\\n\" or (submodule))",
+  "readOnly": false,
+  "description": "Extra PowerShell snippets run on every `nix-windows switch`, in alphabetical order of their names within a phase. They should be idempotent. `$DryRun` is `$true` during `switch -DryRun`, when the scripts are skipped; their text is only printed.",
+  "default": "{ }",
+  "example": "{\n  hello.text = ''Write-Host \"activated as $env:USERNAME\"'';\n  wsl-off = { elevated = true; text = \"wsl --shutdown\"; };\n}",
+  "declarations": [
+   "modules/activation.nix"
+  ]
+ },
+ {
+  "name": "system.activationScripts.<name>.elevated",
+  "type": "boolean",
+  "readOnly": false,
+  "description": "Run in the elevated (Administrator) part of activation.",
+  "default": "false",
+  "example": null,
+  "declarations": [
+   "modules/activation.nix"
+  ]
+ },
+ {
+  "name": "system.activationScripts.<name>.phase",
+  "type": "one of \"pre\", \"post\"",
+  "readOnly": false,
+  "description": "Run before (`pre`) or after (`post`) everything else is applied.",
+  "default": "\"post\"",
+  "example": null,
+  "declarations": [
+   "modules/activation.nix"
+  ]
+ },
+ {
+  "name": "system.activationScripts.<name>.text",
+  "type": "strings concatenated with \"\\n\"",
+  "readOnly": false,
+  "description": "PowerShell code to run.",
+  "default": null,
+  "example": null,
+  "declarations": [
+   "modules/activation.nix"
+  ]
+ },
+ {
+  "name": "system.stateVersion",
+  "type": "signed integer",
+  "readOnly": false,
+  "description": "The nix-windows state version this configuration was written for. Changing it opts in to new defaults; leave it alone otherwise.",
+  "default": "1",
+  "example": null,
+  "declarations": [
+   "modules/system.nix"
+  ]
+ },
+ {
+  "name": "windows.capabilities",
+  "type": "attribute set of boolean",
+  "readOnly": false,
+  "description": "Windows capabilities (`Get-WindowsCapability -Online`) to add or remove. Needs elevation.",
+  "default": "{ }",
+  "example": "{ \"OpenSSH.Server~~~~0.0.1.0\" = true; }",
+  "declarations": [
+   "modules/features.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.effects.animations",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Animate windows when minimising and maximising, and the taskbar. Takes effect after signing out.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/windowing.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.effects.dragFullWindows",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show window contents while dragging. Takes effect after signing out.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/windowing.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.effects.fontSmoothing",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Smooth edges of screen fonts (ClearType). Takes effect after signing out.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/windowing.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.explorer.classicContextMenu",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Use the full Windows 10 style right-click menu instead of the Windows 11 one. `false` removes the override.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/explorer.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.explorer.compactMode",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Use compact spacing between items.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/explorer.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.explorer.fullPathInTitle",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show the full path in the title bar.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/explorer.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.explorer.itemCheckBoxes",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Select items with check boxes.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/explorer.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.explorer.openTo",
+  "type": "null or one of \"thisPC\", \"home\", \"downloads\"",
+  "readOnly": false,
+  "description": "Where a new File Explorer window opens.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/explorer.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.explorer.showFileExtensions",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show file name extensions.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/explorer.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.explorer.showFrequentFolders",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show frequently used folders in Quick access.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/explorer.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.explorer.showHiddenFiles",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show hidden files and folders.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/explorer.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.explorer.showProtectedOSFiles",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show protected operating system files.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/explorer.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.explorer.showRecentFiles",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show recently used files in Home / Quick access.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/explorer.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.input.cursorSize",
+  "type": "null or integer between 1 and 15 (both inclusive)",
+  "readOnly": false,
+  "description": "Mouse pointer size, 1 (normal) to 15, as in Settings > Accessibility.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/input.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.input.keyboardDelay",
+  "type": "null or integer between 0 and 3 (both inclusive)",
+  "readOnly": false,
+  "description": "Keyboard repeat delay, 0 (shortest) to 3. Takes effect after signing out.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/input.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.input.keyboardSpeed",
+  "type": "null or integer between 0 and 31 (both inclusive)",
+  "readOnly": false,
+  "description": "Keyboard repeat rate, 0 to 31 (fastest). Takes effect after signing out.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/input.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.input.mouseAcceleration",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Enhance pointer precision (mouse acceleration). Takes effect after signing out.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/input.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.input.mouseSpeed",
+  "type": "null or integer between 1 and 20 (both inclusive)",
+  "readOnly": false,
+  "description": "Pointer speed, 1-20 (Windows' default is 10). Takes effect after signing out.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/input.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.input.scrollLines",
+  "type": "null or integer between 1 and 100 (both inclusive)",
+  "readOnly": false,
+  "description": "Lines to scroll per mouse-wheel notch.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/input.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.input.stickyKeysShortcut",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Turn Sticky Keys on by pressing Shift five times.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/input.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.input.swapMouseButtons",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Swap the primary and secondary mouse buttons. Takes effect after signing out.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/input.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.privacy.advertisingId",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Let apps use the advertising ID.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/privacy.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.privacy.suggestedContent",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Suggested content and app suggestions in Settings and Start.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/privacy.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.privacy.tailoredExperiences",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Tailored experiences from diagnostic data.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/privacy.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.privacy.tipsAndTricks",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Tips, tricks and suggestions as you use Windows.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/privacy.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.privacy.webSearchInStart",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show Bing web results in Start and Search. Uses a user policy, so it needs elevation once.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/privacy.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.start.layout",
+  "type": "null or one of \"default\", \"morePins\", \"moreRecommendations\"",
+  "readOnly": false,
+  "description": "How Start splits its space between pins and recommendations.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/start.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.start.showAccountNotifications",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show account-related notifications in Start.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/start.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.start.showMostUsed",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show most used apps (tracks app launches).",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/start.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.start.showRecentItems",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show recently opened items in Start, Jump Lists and File Explorer.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/start.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.start.showRecommendations",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show recommendations for tips, shortcuts and new apps.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/start.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.system.developerMode",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Developer Mode. nova-nix needs it (or an elevated shell) to create symlinks in the store and `result` links. Needs elevation.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/system.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.system.longPaths",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Allow paths longer than 260 characters (Win32 long paths). Needs elevation.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/system.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.system.sudo",
+  "type": "null or one of \"off\", \"newWindow\", \"inputDisabled\", \"inline\"",
+  "readOnly": false,
+  "description": "Windows' built-in `sudo` (24H2+): off, or how it runs elevated commands. Needs elevation.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/system.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.alignment",
+  "type": "null or one of \"left\", \"center\"",
+  "readOnly": false,
+  "description": "Where taskbar icons sit.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.autoHide",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Hide the taskbar automatically. This sets the flag inside the `StuckRects3` binary value and leaves the rest of that value alone.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.badges",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show badges (unread counters) on taskbar apps.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.clockSeconds",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show seconds in the system-tray clock.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.combineButtons",
+  "type": "null or one of \"always\", \"whenFull\", \"never\"",
+  "readOnly": false,
+  "description": "Combine taskbar buttons and hide labels, on the main taskbar.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.combineButtonsOtherDisplays",
+  "type": "null or one of \"always\", \"whenFull\", \"never\"",
+  "readOnly": false,
+  "description": "Combine taskbar buttons on the taskbars of other displays.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.copilot",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show the Copilot button.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.endTask",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Add *End task* to taskbar buttons' right-click menu.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.flashing",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Let apps flash their taskbar button.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.multiDisplayButtons",
+  "type": "null or one of \"allTaskbars\", \"mainAndWhereOpen\", \"whereOpen\"",
+  "readOnly": false,
+  "description": "With several displays, which taskbar shows a window's button.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.pins",
+  "type": "null or (list of (string or (submodule)))",
+  "readOnly": false,
+  "description": "Apps pinned to the taskbar, in order. Each one is an AppUserModelID (contains `!`), a .lnk shortcut path, or a DesktopApplicationID (`Get-StartApps` lists the IDs of everything installed).\n\nUses Windows' own taskbar layout policy (a LayoutModification XML file plus the `StartLayoutFile` policy), so it needs elevation once. Windows applies the layout when Explorer starts and the file has changed. `null` leaves the pins alone.",
+  "default": "null",
+  "example": "[\n  \"Microsoft.Windows.Explorer\"\n  \"MSEdge\"\n  \"Microsoft.WindowsTerminal_8wekyb3d8bbwe!App\"\n  \"%APPDATA%\\\\Microsoft\\\\Windows\\\\Start Menu\\\\Programs\\\\Visual Studio Code\\\\Visual Studio Code.lnk\"\n]",
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.pins.*.aumid",
+  "type": "null or string",
+  "readOnly": false,
+  "description": "AppUserModelID of a Store/packaged app, e.g. `Microsoft.WindowsTerminal_8wekyb3d8bbwe!App`.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.pins.*.id",
+  "type": "null or string",
+  "readOnly": false,
+  "description": "DesktopApplicationID of a desktop app, e.g. `MSEdge` or `Microsoft.Windows.Explorer`.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.pins.*.link",
+  "type": "null or string",
+  "readOnly": false,
+  "description": "Path to a .lnk shortcut, usually under `%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs`.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.replacePins",
+  "type": "boolean",
+  "readOnly": false,
+  "description": "Replace Windows' default pins (Edge, Store, ...) with `pins` instead of adding to them.",
+  "default": "true",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.search",
+  "type": "null or one of \"hidden\", \"icon\", \"box\", \"iconAndLabel\"",
+  "readOnly": false,
+  "description": "How search appears on the taskbar.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.showOnAllDisplays",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show the taskbar on every display.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.taskView",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show the Task View button.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.taskbar.widgets",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show Widgets. Uses the machine policy `AllowNewsAndInterests`, the one setting Windows doesn't block, so it needs elevation. `true` removes the policy.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/taskbar.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.theme.accentColor",
+  "type": "null or (value \"auto\" (singular enum) or string matching the pattern #[0-9a-fA-F]{6})",
+  "readOnly": false,
+  "description": "Accent colour as `\"#RRGGBB\"`, or `\"auto\"` to take it from the wallpaper.",
+  "default": "null",
+  "example": "\"#0078D4\"",
+  "declarations": [
+   "modules/defaults/theme.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.theme.accentOnStartAndTaskbar",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show the accent colour on Start and the taskbar (dark mode only).",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/theme.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.theme.accentOnTitleBars",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show the accent colour on title bars and window borders.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/theme.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.theme.appMode",
+  "type": "null or one of \"light\", \"dark\"",
+  "readOnly": false,
+  "description": "Light or dark mode for apps only (overrides `mode`).",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/theme.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.theme.mode",
+  "type": "null or one of \"light\", \"dark\"",
+  "readOnly": false,
+  "description": "Light or dark mode, for both apps and Windows itself.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/theme.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.theme.systemMode",
+  "type": "null or one of \"light\", \"dark\"",
+  "readOnly": false,
+  "description": "Light or dark mode for Windows (taskbar, Start) only (overrides `mode`).",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/theme.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.theme.transparency",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Transparency effects (Mica, acrylic).",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/theme.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.virtualDesktops.altTabShowsAllDesktops",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Alt+Tab shows windows from every desktop, not only the current one.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/windowing.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.virtualDesktops.taskbarShowsAllDesktops",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "The taskbar shows windows from every desktop, not only the current one.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/windowing.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.windowManagement.altTabTabs",
+  "type": "null or one of \"none\", \"three\", \"five\", \"twenty\"",
+  "readOnly": false,
+  "description": "Browser tabs shown in Alt+Tab: `none` shows windows only.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/windowing.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.windowManagement.shakeToMinimize",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Shake a title bar to minimise every other window.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/windowing.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.windowManagement.snap",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Snap windows to screen edges and corners.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/windowing.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.windowManagement.snapAssist",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Suggest what to snap next to a snapped window.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/windowing.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.windowManagement.snapBar",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show snap layouts when dragging a window to the top of the screen.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/windowing.nix"
+  ]
+ },
+ {
+  "name": "windows.defaults.windowManagement.snapLayoutsOnMaximize",
+  "type": "null or boolean",
+  "readOnly": false,
+  "description": "Show snap layouts when hovering over a window's maximise button.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/defaults/windowing.nix"
+  ]
+ },
+ {
+  "name": "windows.files",
+  "type": "attribute set of (submodule)",
+  "readOnly": false,
+  "description": "Files managed by nix-windows. A file that leaves this set is deleted, as long as nobody changed it since it was written, and a file it replaced is put back.",
+  "default": "{ }",
+  "example": "{\n  \"~/.gitconfig\".text = ''\n    [user]\n      name = Me\n  '';\n  \"%APPDATA%/alacritty/alacritty.toml\".source = ./dotfiles/alacritty.toml;\n}",
+  "declarations": [
+   "modules/files.nix"
+  ]
+ },
+ {
+  "name": "windows.files.<name>.enable",
+  "type": "boolean",
+  "readOnly": false,
+  "description": "Whether to manage this file.",
+  "default": "true",
+  "example": null,
+  "declarations": [
+   "modules/files.nix"
+  ]
+ },
+ {
+  "name": "windows.files.<name>.force",
+  "type": "boolean",
+  "readOnly": false,
+  "description": "Replace a file that is already there and that nix-windows did not write. Without it, such a file is moved aside to `<target>.nixwin-backup` first, and put back when the file stops being managed.",
+  "default": "false",
+  "example": null,
+  "declarations": [
+   "modules/files.nix"
+  ]
+ },
+ {
+  "name": "windows.files.<name>.source",
+  "type": "null or absolute path",
+  "readOnly": false,
+  "description": "A file or directory to copy to the target, instead of `text`.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/files.nix"
+  ]
+ },
+ {
+  "name": "windows.files.<name>.target",
+  "type": "string",
+  "readOnly": false,
+  "description": "Where the file goes. `~` is the user's profile directory and %VARIABLES% (plus %DOCUMENTS%) are expanded, so `~/.gitconfig` and `%APPDATA%\\Code\\User\\settings.json` both work.",
+  "default": "\"<name>\"",
+  "example": null,
+  "declarations": [
+   "modules/files.nix"
+  ]
+ },
+ {
+  "name": "windows.files.<name>.text",
+  "type": "null or strings concatenated with \"\\n\"",
+  "readOnly": false,
+  "description": "The file's contents. Written as UTF-8 without a byte-order mark.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/files.nix"
+  ]
+ },
+ {
+  "name": "windows.optionalFeatures",
+  "type": "attribute set of boolean",
+  "readOnly": false,
+  "description": "Windows optional features (`Get-WindowsOptionalFeature -Online`) to enable or disable. Needs elevation, and some changes need a restart, which nix-windows reports but never does itself.",
+  "default": "{ }",
+  "example": "{\n  \"Microsoft-Windows-Subsystem-Linux\" = false;\n  \"Containers-DisposableClientVM\" = true; # Windows Sandbox\n}",
+  "declarations": [
+   "modules/features.nix"
+  ]
+ },
+ {
+  "name": "windows.registry",
+  "type": "attribute set of attribute set of (boolean or signed integer or string or list of string or (submodule))",
+  "readOnly": false,
+  "description": "Registry values, by key then value name. Ints and bools are DWORDs, strings are REG_SZ and lists of strings are REG_MULTI_SZ; use `nwLib.reg.*` (`qword`, `expandString`, `binary`, `patchBytes`, `delete`, `deleteKey`) for other types. Keys under anything but HKCU, and HKCU\\Software\\Policies, need elevation. A value that stops being managed is restored to what it was before nix-windows first wrote it, or deleted if it did not exist.",
+  "default": "{ }",
+  "example": "{\n  \"HKCU\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\Advanced\" = {\n    HideFileExt = 0;          # DWord\n    Start_TrackDocs = false;  # DWord 0\n  };\n  \"HKCU\\\\Software\\\\MyApp\" = {\n    \"(Default)\" = \"hello\";\n    Paths = [ \"C:\\\\a\" \"C:\\\\b\" ];   # MultiString\n    Big = nwLib.reg.qword 4294967296;\n    Legacy = nwLib.reg.delete;\n  };\n}",
+  "declarations": [
+   "modules/registry.nix"
+  ]
+ },
+ {
+  "name": "windows.services",
+  "type": "attribute set of (submodule)",
+  "readOnly": false,
+  "description": "Startup type and state of existing Windows services, by service name (`Get-Service` shows them). Needs elevation. A service that stops being managed gets back the startup type it had before.",
+  "default": "{ }",
+  "example": "{\n  DiagTrack = { startup = \"Disabled\"; state = \"Stopped\"; };\n  sshd = { startup = \"Automatic\"; state = \"Running\"; };\n}",
+  "declarations": [
+   "modules/services.nix"
+  ]
+ },
+ {
+  "name": "windows.services.<name>.startup",
+  "type": "null or one of \"Automatic\", \"AutomaticDelayedStart\", \"Manual\", \"Disabled\"",
+  "readOnly": false,
+  "description": "Startup type; null leaves it alone.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/services.nix"
+  ]
+ },
+ {
+  "name": "windows.services.<name>.state",
+  "type": "null or one of \"Running\", \"Stopped\"",
+  "readOnly": false,
+  "description": "Start or stop the service on switch; null leaves it alone.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/services.nix"
+  ]
+ },
+ {
+  "name": "windows.user.home",
+  "type": "string",
+  "readOnly": false,
+  "description": "The user's profile directory. `~` in managed paths expands to this.",
+  "default": "builtins.getEnv \"USERPROFILE\"",
+  "example": null,
+  "declarations": [
+   "modules/system.nix"
+  ]
+ },
+ {
+  "name": "windows.user.name",
+  "type": "string",
+  "readOnly": false,
+  "description": "The Windows account the configuration is applied to.",
+  "default": "builtins.getEnv \"USERNAME\"",
+  "example": null,
+  "declarations": [
+   "modules/system.nix"
+  ]
+ },
+ {
+  "name": "windows.winget.cleanup",
+  "type": "one of \"none\", \"uninstall\"",
+  "readOnly": false,
+  "description": "What happens to a package nix-windows installed once it leaves `packages`: `none` leaves it installed, `uninstall` removes it. Packages nix-windows did not install are never touched.",
+  "default": "\"none\"",
+  "example": null,
+  "declarations": [
+   "modules/winget.nix"
+  ]
+ },
+ {
+  "name": "windows.winget.enable",
+  "type": "boolean",
+  "readOnly": false,
+  "description": "Manage packages with winget.",
+  "default": "true",
+  "example": null,
+  "declarations": [
+   "modules/winget.nix"
+  ]
+ },
+ {
+  "name": "windows.winget.packages",
+  "type": "list of (string or (submodule))",
+  "readOnly": false,
+  "description": "Packages winget installs, as ids (`winget search` shows them) or `{ id; version; source; scope; override; extraArgs; }`.",
+  "default": "[ ]",
+  "example": "[\n  \"Git.Git\"\n  \"Microsoft.PowerShell\"\n  { id = \"Python.Python.3.13\"; scope = \"user\"; }\n  { id = \"9NBLGGH4NNS1\"; source = \"msstore\"; }\n]",
+  "declarations": [
+   "modules/winget.nix"
+  ]
+ },
+ {
+  "name": "windows.winget.packages.*.extraArgs",
+  "type": "list of string",
+  "readOnly": false,
+  "description": "Extra arguments for `winget install`.",
+  "default": "[ ]",
+  "example": null,
+  "declarations": [
+   "modules/winget.nix"
+  ]
+ },
+ {
+  "name": "windows.winget.packages.*.id",
+  "type": "string",
+  "readOnly": false,
+  "description": "The winget package identifier, as `winget search` shows it.",
+  "default": null,
+  "example": null,
+  "declarations": [
+   "modules/winget.nix"
+  ]
+ },
+ {
+  "name": "windows.winget.packages.*.override",
+  "type": "null or string",
+  "readOnly": false,
+  "description": "Arguments passed to the installer in place of winget's defaults.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/winget.nix"
+  ]
+ },
+ {
+  "name": "windows.winget.packages.*.scope",
+  "type": "null or one of \"user\", \"machine\"",
+  "readOnly": false,
+  "description": "Install for the user or the machine; null lets the installer decide.",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/winget.nix"
+  ]
+ },
+ {
+  "name": "windows.winget.packages.*.source",
+  "type": "string",
+  "readOnly": false,
+  "description": "The winget source: `winget` or `msstore`.",
+  "default": "\"winget\"",
+  "example": null,
+  "declarations": [
+   "modules/winget.nix"
+  ]
+ },
+ {
+  "name": "windows.winget.packages.*.version",
+  "type": "null or string",
+  "readOnly": false,
+  "description": "Pin a version. Without one, the latest is installed (and kept, unless `upgrade` is on).",
+  "default": "null",
+  "example": null,
+  "declarations": [
+   "modules/winget.nix"
+  ]
+ },
+ {
+  "name": "windows.winget.upgrade",
+  "type": "boolean",
+  "readOnly": false,
+  "description": "Upgrade unpinned packages on every switch.",
+  "default": "false",
+  "example": null,
+  "declarations": [
+   "modules/winget.nix"
+  ]
+ }
+]
