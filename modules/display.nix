@@ -11,7 +11,7 @@ let
   cdm = "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager";
   csp = "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\PersonalizationCSP";
 
-  imageType = types.either types.path types.str;
+  imageType = types.either nwLib.types.path types.str;
 
   extOf =
     p:

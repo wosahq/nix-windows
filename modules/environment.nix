@@ -3,7 +3,7 @@ let
   inherit (lib) mkOption types;
   cfg = config.environment;
 
-  varType = types.nullOr (types.oneOf [ types.str types.int types.path ]);
+  varType = types.nullOr (types.oneOf [ types.str types.int nwLib.types.path ]);
 
   toEnv =
     scope: vars:

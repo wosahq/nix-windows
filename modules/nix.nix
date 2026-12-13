@@ -1,6 +1,6 @@
 # Nix itself on Windows, through nova-nix: its nix.conf, and packages built
 # into C:\nix\store and put on PATH.
-{ config, lib, ... }:
+{ config, lib, nwLib, ... }:
 let
   inherit (lib) mkOption types;
   cfg = config.nix;
@@ -26,7 +26,7 @@ let
         description = "Attribute path to build, as for `nova-nix build -A`.";
       };
       file = mkOption {
-        type = types.either types.str types.path;
+        type = types.either types.str nwLib.types.path;
         default = "<nova-pkgs>";
         description = "The expression to take it from: a search path entry like `<nova-pkgs>`, or a file.";
       };

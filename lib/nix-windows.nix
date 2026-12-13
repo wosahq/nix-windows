@@ -39,6 +39,19 @@ rec {
     patchBytes = offset: bytes: { type = "BinaryPatch"; value = { inherit offset bytes; }; };
   };
 
+  types = {
+    # lib.types.path, but also accepting Windows paths: nova-nix turns path
+    # values into strings like "C:/Users/me/x", which lib.types.path refuses
+    # because it wants a leading "/".
+    path = lib.types.mkOptionType {
+      name = "path";
+      description = "path";
+      descriptionClass = "noun";
+      check = x: builtins.isPath x || (lib.isStringLike x && builtins.match "(/|[A-Za-z]:[/\\\\]).*" (toString x) != null);
+      merge = lib.options.mergeEqualOption;
+    };
+  };
+
   # "HKEY_CURRENT_USER/Software/Foo" -> "HKCU:\Software\Foo"
   normaliseKey =
     key:

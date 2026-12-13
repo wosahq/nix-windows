@@ -26,7 +26,7 @@ let
           description = "The file's contents. Written as UTF-8 without a byte-order mark.";
         };
         source = mkOption {
-          type = types.nullOr types.path;
+          type = types.nullOr nwLib.types.path;
           default = null;
           description = "A file or directory to copy to the target, instead of `text`.";
         };
