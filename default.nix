@@ -9,6 +9,8 @@
 #                  Defaults to $NIXWIN_CONFIG, a drive-less path such as
 #                  /Users/me/AppData/Roaming/nix-windows/configuration.nix
 #                  (nova-nix resolves drive-less paths on the store's drive).
+#
+# Flakes use lib.windowsSystem from ./flake.nix instead; see docs/guide.
 {
   configuration ?
     let
@@ -19,32 +21,9 @@
     else
       /. + env,
   extraModules ? [ ],
+  specialArgs ? { },
 }:
-let
-  lib = import ./lib/nixpkgs-lib/lib;
-  nwLib = import ./lib/nix-windows.nix { inherit lib; };
-
-  eval = lib.evalModules {
-    modules = import ./modules/module-list.nix ++ [ configuration ] ++ extraModules;
-    specialArgs = {
-      inherit nwLib;
-      modulesPath = ./modules;
-    };
-  };
-
-  cfg = eval.config;
-
-  failedAssertions = map (x: x.message) (lib.filter (x: !x.assertion) cfg.assertions);
-
-  checked =
-    if failedAssertions != [ ] then
-      throw "\nFailed assertions:\n${lib.concatMapStringsSep "\n" (m: "- ${m}") failedAssertions}"
-    else
-      lib.foldr (w: x: builtins.trace "warning: ${w}" x) cfg.system.build.plan cfg.warnings;
-in
-{
-  inherit (eval) config options;
-  inherit lib;
-  plan = checked;
-  planJSON = builtins.toJSON checked;
+(import ./lib/eval-config.nix).windowsSystem {
+  modules = [ configuration ] ++ extraModules;
+  inherit specialArgs;
 }
