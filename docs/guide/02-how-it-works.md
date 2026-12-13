@@ -33,7 +33,7 @@ implementation that does:
 - [nova-pkgs](https://github.com/Novavero-AI/nova-pkgs), a Windows package set
   bootstrapped from source
 
-nova-nix is young: it has no flakes yet, and Windows builds aren't sandboxed.
+nova-nix is young: it has no `nix flake` command (nix-windows reads flakes itself), and Windows builds aren't sandboxed.
 That's why apps come from winget for now, and `nix.packages` covers what
 nova-pkgs builds.
 

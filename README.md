@@ -39,7 +39,8 @@ under `lib/nixpkgs-lib` at `nixos-26.11` (see `lib/nixpkgs-lib/PIN`). Options,
 types, `mkIf`, `mkMerge`, `mkForce`, `imports` and assertions all work as they
 do in NixOS.
 
-nova-nix is experimental (no flakes yet, Windows builds aren't sandboxed), so
+nova-nix is experimental (no `nix flake` of its own, Windows builds aren't
+sandboxed), so
 for now most apps come from winget and nova-nix handles evaluation and the
 packages nova-pkgs has.
 
@@ -71,8 +72,40 @@ nix-windows displays           # list monitors and the modes they support
 nix-windows docs               # regenerate the option reference and the docs site
 ```
 
-Options: `-Config PATH`, `-DryRun`, `-NoElevate` (skip machine-wide parts),
-`-NoRestartExplorer`.
+Options: `-Config PATH`, `-Flake REF`, `-OverrideInput NAME=DIR`, `-DryRun`,
+`-NoElevate` (skip machine-wide parts), `-NoRestartExplorer`.
+
+## Flakes
+
+nova-nix has no `nix flake` command, so nix-windows reads flakes itself: it
+locks inputs into a standard `flake.lock`, fetches them, and calls each
+flake's `outputs`, much as Nix does.
+
+```powershell
+nix-windows flake init                     # flake.nix + configuration.nix in %APPDATA%\nix-windows
+nix-windows switch                         # windowsConfigurations.<computer name>, or the only one
+nix-windows switch -Flake C:\dotfiles#laptop
+nix-windows switch -Flake github:me/dotfiles#laptop
+nix-windows flake lock                     # lock new inputs
+nix-windows flake update [NAME]            # move inputs to their newest revision
+nix-windows flake show                     # list windowsConfigurations
+```
+
+```nix
+{
+  inputs.nix-windows.url = "github:wosahq/nix-windows";
+  outputs = { nix-windows, ... }@inputs: {
+    windowsConfigurations.laptop = nix-windows.lib.windowsSystem {
+      modules = [ ./configuration.nix ];
+      specialArgs = { inherit inputs; };
+    };
+  };
+}
+```
+
+Supported inputs: `github:`, `gitlab:`, `sourcehut:`, `git+…`, `path:` and
+tarballs, with `follows` and `flake = false`. A lock written by upstream Nix
+works too, and its `narHash` pins are checked.
 
 ## Options
 
@@ -127,8 +160,14 @@ a rollback re-applies one without evaluating again.
 ## Layout
 
 ```
-default.nix              evalModules entry; returns { config, options, plan, planJSON }
-eval-plan.nix            what the CLI evaluates
+flake.nix                the flake: lib.windowsSystem, templates, an example configuration
+default.nix              evaluate a configuration.nix (non-flake entry)
+eval-plan.nix            what the CLI evaluates for -Config
+eval-flake.nix           what the CLI evaluates for -Flake (and for locking)
+lib/eval-config.nix      windowsSystem: evalModules + assertions + the plan
+lib/flake.nix            flake evaluation from flake.lock (nova-nix has no getFlake)
+lib/flake-fetch.nix      fetches a locked input
+templates/default/       the flake `nix-windows flake init` writes
 modules/                 the option modules (module-list.nix lists them)
 lib/nix-windows.nix      nwLib helpers
 lib/nixpkgs-lib/         vendored nixpkgs lib (module system)
@@ -147,5 +186,5 @@ examples/                starter configuration
   drive-less paths such as `/Users/me/...` there.
 - A pinned winget `version` is used at install time; nix-windows doesn't
   downgrade an app that's already installed.
-- No flakes yet (nova-nix doesn't support them); pin inputs with `fetchTarball`
-  and a hash.
+- Flake locks written by nix-windows pin revisions but have no `narHash`;
+  the flake registry only knows `nixpkgs` and `flake-utils`.

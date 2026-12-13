@@ -69,7 +69,7 @@ Modules get `nwLib`, nix-windows' helpers:
 
 ## Pinning other Nix code
 
-nova-nix has no flakes yet, so pin inputs with a hash:
+The easiest way is a flake (see Flakes). Without one, pin with a hash:
 
 ```nix
 let

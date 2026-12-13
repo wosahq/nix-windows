@@ -110,7 +110,7 @@ const guides = readdirSync(guideDir).filter(f => f.endsWith('.md')).sort().map(f
     sections.push({ id: h ? h[1] : '', title: h ? plain(h[2]) : meta.title, text: plain(part).slice(0, 600) });
   }
   return {
-    slug: file.replace(/^\d+-/, '').replace(/\.md$/, ''),
+    slug: file.replace(/^\d+[a-z]?-/, '').replace(/\.md$/, ''),
     title: meta.title || file,
     group: meta.group || 'Guide',
     summary: meta.summary || '',
