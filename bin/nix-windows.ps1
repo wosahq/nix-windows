@@ -359,10 +359,17 @@ function Sync-NwRegistry($Plan, $State, [bool] $Admin) {
 
     $cur = Get-NwRegValue $e.key $e.name
     if (-not $State.registry.ContainsKey($id)) {
+      # a key created for an earlier value counts as created for this one too
+      $created = Get-NwRegFirstMissing $e.key
+      if (-not $created) {
+        foreach ($s in $State.registry.Values) {
+          if ($s.keyCreated -and ($e.key -eq $s.keyCreated -or $e.key.StartsWith("$($s.keyCreated)\", [StringComparison]::OrdinalIgnoreCase))) { $created = $s.keyCreated; break }
+        }
+      }
       $State.registry[$id] = @{
         key = $e.key; name = $e.name; admin = $Admin
         existed = $cur.existed; type = $(if ($cur.existed) { $cur.type } else { $null }); value = $(if ($cur.existed) { $cur.value } else { $null })
-        keyCreated = (Get-NwRegFirstMissing $e.key)
+        keyCreated = $created
         restartExplorer = [bool] $e.restartExplorer
         notify = $e.notify
       }
@@ -391,6 +398,9 @@ function Sync-NwRegistry($Plan, $State, [bool] $Admin) {
     }
   }
 
+  # keys nix-windows created: removed once every value in them is gone, so
+  # this is checked after all the removals (several values can share a key)
+  $createdKeys = @{}
   foreach ($id in @($State.registry.Keys)) {
     $o = $State.registry[$id]
     if ([bool] $o.admin -ne $Admin -or $desired.ContainsKey($id)) { continue }
@@ -398,12 +408,19 @@ function Sync-NwRegistry($Plan, $State, [bool] $Admin) {
       Invoke-NwChange "restore $($o.key)\$($o.name) = $(Show-NwRegValue $o.value)" { Set-NwRegValue $o.key $o.name $o.type $o.value }
     } else {
       Invoke-NwChange "remove $($o.key)\$($o.name)" { Set-NwRegValue $o.key $o.name 'Delete' $null }
-      if ($o.keyCreated -and -not $DryRun -and (Test-NwRegTreeEmpty $o.keyCreated)) {
-        Invoke-NwChange "remove key $($o.keyCreated)" { Set-NwRegValue $o.keyCreated '' 'DeleteKey' $null }
-      }
+      if ($o.keyCreated) { $createdKeys[$o.keyCreated] = $true }
     }
     Register-NwRegChange $o
     $State.registry.Remove($id)
+  }
+  if ($DryRun) { return }
+  # the deepest first, so a created parent can go once its children have
+  foreach ($k in @($createdKeys.Keys | Sort-Object Length -Descending)) {
+    $r = Get-NwRegBase $k
+    $h = $r.base.OpenSubKey($r.sub, $false)
+    if (-not $h) { continue }
+    $h.Close()
+    if (Test-NwRegTreeEmpty $k) { Invoke-NwChange "remove key $k" { Set-NwRegValue $k '' 'DeleteKey' $null } }
   }
 }
 
