@@ -68,7 +68,7 @@ let
         xmlns:start="http://schemas.microsoft.com/Start/2014/StartLayout"
         xmlns:taskbar="http://schemas.microsoft.com/Start/2014/TaskbarLayout"
         Version="1">
-      <CustomTaskbarLayoutCollection${lib.optionalString cfg.replacePins '' PinListPlacement="Replace"''}>
+      <CustomTaskbarLayoutCollection${lib.optionalString cfg.replacePins " PinListPlacement=\"Replace\""}>
         <defaultlayout:TaskbarLayout>
           <taskbar:TaskbarPinList>
     ${lib.concatMapStringsSep "\n" (p: "          " + pinXml (toPin p)) cfg.pins}
